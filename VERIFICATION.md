@@ -18,6 +18,21 @@ collection means the test interpreter is missing that dependency. Install the
 requirements into the same environment used to run pytest; keep the desktop tests
 enabled. Tests do not need a live YouTube connection.
 
+Run the track reorder focus regression separately from metadata lookup, encoding,
+and desktop lifecycle tests:
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q tests/test_frontend.py::test_reorder_keeps_focus_on_same_track_action
+```
+
+This uses the actual WebView2 DOM with four checked tracks. It focuses a move
+button and calls `document.activeElement.click()` twice, checking the track order,
+the same track/action focus after the first move, and the disabled boundary button
+after the second move in both directions. Without focus restoration in
+`static/app.js`, the first move loses the active button and fails the focus
+assertion. This exercises button activation directly; it does not send physical
+Tab or Enter keys. It does not require media conversion tools.
+
 `tests/test_pipeline.py::test_short_non_silent_audio_is_preserved` covers a
 0.1-second tone both alone and surrounded by silence. Before the fix, both cases
 raise `TaskError` because the remaining duration is below `SILENCE_SECONDS`

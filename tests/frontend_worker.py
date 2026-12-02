@@ -50,6 +50,30 @@ def exercise(window):
     try:
         assert window.events.loaded.wait(c.STARTUP_SECONDS)
         until("!!state.config && state.tracks.length === 1")
+        if len(sys.argv) > 2 and sys.argv[2] == "reorder":
+            for label, row, moved_row, first_order, second_order, edge in [
+                ("Move down", 2, 3, "ACBD", "ACDB", 4),
+                ("Move up", 3, 2, "ACBD", "CABD", 1),
+            ]:
+                window.evaluate_js(f"""(() => {{
+                    state.tracks = {json.dumps(videos[:4])}.map((input, index) => ({{
+                        input, id: String(index), title: 'ABCD'[index], duration: 60,
+                    }}));
+                    renderTracks();
+                    document.querySelector('[aria-label="{label} track {row}"]').focus();
+                }})()""")
+                assert window.evaluate_js("document.activeElement.getAttribute('aria-label')") == f"{label} track {row}"
+                window.evaluate_js("document.activeElement.click()")
+                assert window.evaluate_js("state.tracks.map(track => track.title).join('')") == first_order
+                assert window.evaluate_js("Array.from(document.querySelectorAll('.track-copy strong'), title => title.textContent).join('')") == first_order
+                assert window.evaluate_js("document.activeElement.getAttribute('aria-label')") == f"{label} track {moved_row}"
+                assert window.evaluate_js("document.activeElement.closest('li').querySelector('strong').textContent") == "ABCD"[row - 1]
+                window.evaluate_js("document.activeElement.click()")
+                assert window.evaluate_js("state.tracks.map(track => track.title).join('')") == second_order
+                assert window.evaluate_js("Array.from(document.querySelectorAll('.track-copy strong'), title => title.textContent).join('')") == second_order
+                assert window.evaluate_js(f"document.querySelector('[aria-label=\"{label} track {edge}\"]').disabled")
+            (directory / "result.json").write_text(json.dumps({"ok": True, "calls": calls}))
+            return
         enter(0, "https://www.youtube.com/watch?v=a")
         window.evaluate_js(f"""(() => {{
             const data = new DataTransfer();
