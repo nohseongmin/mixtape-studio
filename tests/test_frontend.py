@@ -28,3 +28,7 @@ def test_automatic_lookup_rows_retry_and_blank_start_without_saved_cover(tmp_pat
 
 def test_reorder_keeps_focus_on_same_track_action(tmp_path):
     run_frontend(tmp_path, "reorder")
+
+
+def test_editing_checked_link_clears_tooltip_until_new_title_is_checked(tmp_path):
+    run_frontend(tmp_path, "title-tooltip")
