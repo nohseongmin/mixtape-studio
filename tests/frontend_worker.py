@@ -50,6 +50,28 @@ def exercise(window):
     try:
         assert window.events.loaded.wait(c.STARTUP_SECONDS)
         until("!!state.config && state.tracks.length === 1")
+        if len(sys.argv) > 2 and sys.argv[2] == "title-tooltip":
+            for replacement in [videos[1], "", "   "]:
+                enter(0, videos[0])
+                analyzed()
+                assert window.evaluate_js("document.querySelector('.track-copy strong').title") == "Test track 1"
+                # Capture the tooltip in the input event's JS turn, before automatic lookup can redraw it.
+                title = window.evaluate_js(f"""(() => {{
+                    const input = document.querySelector('.track-link');
+                    input.value = {json.dumps(replacement)};
+                    input.dispatchEvent(new Event('input', {{bubbles: true}}));
+                    const title = document.querySelector('.track-copy strong');
+                    return [title.textContent, title.title];
+                }})()""")
+                assert title == ["New link · waiting to check" if replacement.strip() else "Add a video link", ""]
+                if replacement.strip():
+                    analyzed()
+                    assert window.evaluate_js("""(() => {
+                        const title = document.querySelector('.track-copy strong');
+                        return [title.textContent, title.title];
+                    })()""") == ["Test track 2", "Test track 2"]
+            (directory / "result.json").write_text(json.dumps({"ok": True, "calls": calls}))
+            return
         if len(sys.argv) > 2 and sys.argv[2] == "reorder":
             for label, row, moved_row, first_order, second_order, edge in [
                 ("Move down", 2, 3, "ACBD", "ACDB", 4),

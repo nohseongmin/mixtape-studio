@@ -66,6 +66,7 @@ function renderTracks() {
     input.addEventListener("input", () => {
       state.tracks[index] = { input: input.value };
       title.textContent = input.value.trim() ? "New link · waiting to check" : "Add a video link";
+      title.title = "";
       detail.textContent = "";
       detail.hidden = true;
       time.textContent = "—";
