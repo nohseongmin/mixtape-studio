@@ -110,14 +110,14 @@ function renderTracks() {
       button.title = label;
       button.dataset.edge = String(offset !== 0 && (index + offset < 0 || index + offset >= state.tracks.length));
       button.addEventListener("click", () => {
-        const shouldRestoreFocus = offset !== 0 && document.activeElement === button;
+        const shouldRestoreFocus = document.activeElement === button;
         if (offset === 0) {
           state.tracks.splice(index, 1);
           if (!state.tracks.length) state.tracks.push({ input: "" });
         }
         else [state.tracks[index], state.tracks[index + offset]] = [state.tracks[index + offset], state.tracks[index]];
         renderTracks();
-        if (shouldRestoreFocus) $("track-list").children[index + offset].querySelector(`[title="${label}"]`).focus();
+        if (shouldRestoreFocus) $("track-list").children[Math.min(index + offset, state.tracks.length - 1)].querySelector(`[title="${label}"]`).focus();
       });
       actions.append(button);
     });
