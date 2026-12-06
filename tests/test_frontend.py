@@ -30,5 +30,9 @@ def test_reorder_keeps_focus_on_same_track_action(tmp_path):
     run_frontend(tmp_path, "reorder")
 
 
+def test_remove_keeps_focus_on_next_or_previous_track_action(tmp_path):
+    run_frontend(tmp_path, "remove")
+
+
 def test_editing_checked_link_clears_tooltip_until_new_title_is_checked(tmp_path):
     run_frontend(tmp_path, "title-tooltip")

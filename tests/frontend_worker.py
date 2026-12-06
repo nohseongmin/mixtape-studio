@@ -72,6 +72,24 @@ def exercise(window):
                     })()""") == ["Test track 2", "Test track 2"]
             (directory / "result.json").write_text(json.dumps({"ok": True, "calls": calls}))
             return
+        if len(sys.argv) > 2 and sys.argv[2] == "remove":
+            window.evaluate_js(f"""(() => {{
+                state.tracks = {json.dumps(videos[:3])}.map((input, index) => ({{
+                    input, id: String(index), title: 'ABC'[index], duration: 60,
+                }}));
+                renderTracks();
+                document.querySelector('[aria-label="Remove track 2"]').focus();
+            }})()""")
+            assert window.evaluate_js("document.activeElement.getAttribute('aria-label')") == "Remove track 2"
+            for order, row, title in [("AC", 2, "C"), ("A", 1, "A"), ("", 1, "Add a video link")]:
+                window.evaluate_js("document.activeElement.click()")
+                assert window.evaluate_js("state.tracks.map(track => track.title || '').join('')") == order
+                assert window.evaluate_js("Array.from(document.querySelectorAll('.track-copy strong'), title => title.textContent).join('')") == (order or title)
+                assert window.evaluate_js("document.activeElement.getAttribute('aria-label')") == f"Remove track {row}"
+                assert window.evaluate_js("document.activeElement.closest('li').querySelector('strong').textContent") == title
+            assert window.evaluate_js("state.tracks.map(track => track.input)") == [""]
+            (directory / "result.json").write_text(json.dumps({"ok": True, "calls": calls}))
+            return
         if len(sys.argv) > 2 and sys.argv[2] == "reorder":
             for label, row, moved_row, first_order, second_order, edge in [
                 ("Move down", 2, 3, "ACBD", "ACDB", 4),
